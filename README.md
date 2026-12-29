@@ -33,3 +33,11 @@ pixeod-studio/
 ├── index.html
 ├── CSS/
 └── js/
+
+🚀 Cómo usarla
+​1. Entra a la web en vivo: Pixeod Studio.
+​2. Toca + Subir imagen o Seleccionar imagen.
+​3. Elige uno de los Presets rápidos o ajusta manualmente los controles de semitono a tu gusto.
+​4. Cambia el color de fondo en el área de trabajo para verificar el contraste y acabado de tu diseño.
+​📌 Desarrollado para Pixeod
+​Creado y mantenido por Padoradtf.
