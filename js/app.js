@@ -47,7 +47,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentImage = null;
   let currentBg = "transparent";
   let renderPending = false;
-  let objectUrl = null;
   let isZoomed = false;
 
   function updateLabels() {
@@ -87,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderPreview() {
     if (!currentImage) return;
     engine.setOptions(getOptions());
-    engine.render(canvas, false);
+    engine.render(canvas);
   }
 
   function scheduleRender() {
@@ -128,36 +127,36 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      objectUrl = null;
-    }
-
+    loading.textContent = "Cargando imagen...";
     loading.classList.add("active");
+
     const image = new Image();
 
     image.onload = () => {
       loading.classList.remove("active");
+      loading.textContent = "Procesando...";
       showImage(image);
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-        objectUrl = null;
-      }
+      imageInput.value = "";
     };
 
     image.onerror = () => {
       loading.classList.remove("active");
+      loading.textContent = "Procesando...";
       alert("No se pudo abrir la imagen. Intenta con otro archivo.");
       imageInput.value = "";
     };
 
-    try {
-      objectUrl = URL.createObjectURL(file);
-      image.src = objectUrl;
-    } catch (error) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      image.src = e.target.result;
+    };
+    reader.onerror = () => {
       loading.classList.remove("active");
-      alert("Error al cargar la imagen.");
-    }
+      loading.textContent = "Procesando...";
+      alert("Error al leer la imagen.");
+      imageInput.value = "";
+    };
+    reader.readAsDataURL(file);
   }
 
   // Selector de fondo
@@ -187,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Quitar resaltado de preset si el usuario mueve un slider manualmente
+  // Sliders y controles
   Object.values(controls).forEach((control) => {
     if (!control) return;
     control.addEventListener("input", () => {
@@ -274,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     scheduleRender();
   });
 
-  // Función que ejecuta la exportación y descarga real en PNG
+  // Exportación y descarga real en PNG
   function ejecutarDescargaPNG() {
     if (!currentImage) return;
 
@@ -286,7 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const exportCanvas = document.createElement("canvas");
         engine.setOptions(getOptions());
-        engine.render(exportCanvas, true);
+        engine.render(exportCanvas);
 
         exportCanvas.toBlob((blob) => {
           loading.classList.remove("active");
@@ -318,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 30);
   }
 
-  // Escuchar la autorización enviada desde Blogger (Firebase / VIP / 2 pruebas)
+  // Comunicación con Blogger (Firebase / VIP / 2 pruebas)
   window.addEventListener("message", (event) => {
     const data = event.data;
     if (!data || data.type !== "PIXEOD_DOWNLOAD_RESPONSE") return;
@@ -337,7 +336,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Al pulsar "Descargar diseño PNG"
   downloadBtn.addEventListener("click", () => {
     if (!currentImage) return;
 
