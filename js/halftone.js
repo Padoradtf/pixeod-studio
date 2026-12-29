@@ -10,11 +10,12 @@ class HalftoneEngine {
     this.height = 0;
 
     this.options = {
-      dotShape: "circle",
-      dotSize: 4,
-      spacing: 8,
-      contrast: 100,
-      vibrance: 122,
+      mode: "knockout",
+      dotShape: "diamond",
+      dotSize: 4.5,
+      spacing: 12,
+      contrast: 125,
+      vibrance: 118,
       angle: 45,
       invert: false
     };
@@ -44,7 +45,7 @@ class HalftoneEngine {
     return Math.max(min, Math.min(max, value));
   }
 
-  enhanceColor(r, g, b, boost = 1.22) {
+  enhanceColor(r, g, b, boost = 1.18) {
     const avg = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     const nr = this.clamp(avg + (r - avg) * boost, 0, 255);
     const ng = this.clamp(avg + (g - avg) * boost, 0, 255);
@@ -111,7 +112,7 @@ class HalftoneEngine {
 
     const scaleFactor = dotSize / 4;
     const maxDiameter = spacing * 1.12 * scaleFactor;
-    const diameter = Math.min(spacing * 1.35, maxDiameter * Math.sqrt(coverage));
+    const diameter = Math.min(spacing * 1.38, maxDiameter * Math.sqrt(coverage));
     if (diameter < 0.35) return;
 
     const half = diameter / 2;
@@ -140,9 +141,75 @@ class HalftoneEngine {
     ctx.fill();
   }
 
-  render(outputCanvas) {
-    if (!this.imageData) return;
+  renderKnockout(outputCanvas) {
+    const spacing = Math.max(2, Number(this.options.spacing) || 12);
+    const dotSize = Math.max(0.5, Number(this.options.dotSize) || 4.5);
+    const angle = (Number(this.options.angle) || 0) * Math.PI / 180;
+    const vibranceBoost = (Number(this.options.vibrance) || 100) / 100;
 
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const centerX = this.width / 2;
+    const centerY = this.height / 2;
+    const diagonal = Math.ceil(Math.sqrt(this.width * this.width + this.height * this.height));
+
+    outputCanvas.width = this.width;
+    outputCanvas.height = this.height;
+
+    const ctx = outputCanvas.getContext("2d", { alpha: true });
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    // 1. Dibujar la imagen original completa a máxima nitidez
+    ctx.drawImage(this.sourceCanvas, 0, 0);
+
+    // 2. Aplicar realce de vibración si es distinto de 100%
+    if (Math.abs(vibranceBoost - 1) > 0.02) {
+      const img = ctx.getImageData(0, 0, this.width, this.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] <= 0) continue;
+        const avg = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        d[i] = this.clamp(avg + (d[i] - avg) * vibranceBoost, 0, 255);
+        d[i + 1] = this.clamp(avg + (d[i + 1] - avg) * vibranceBoost, 0, 255);
+        d[i + 2] = this.clamp(avg + (d[i + 2] - avg) * vibranceBoost, 0, 255);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // 3. Perforar (recortar transparencia) con trama en las zonas oscuras/medias
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    ctx.translate(centerX, centerY);
+    ctx.rotate(angle);
+
+    for (let y = -diagonal / 2; y <= diagonal / 2; y += spacing) {
+      for (let x = -diagonal / 2; x <= diagonal / 2; x += spacing) {
+        const sourceX = x * cos - y * sin + centerX;
+        const sourceY = x * sin + y * cos + centerY;
+
+        if (sourceX < -spacing || sourceX >= this.width + spacing || sourceY < -spacing || sourceY >= this.height + spacing) {
+          continue;
+        }
+
+        const color = this.sampleCell(sourceX, sourceY, cos, sin, spacing);
+        if (!color || color.a <= 0.02) continue;
+
+        // En Knockout, los tonos oscuros generan agujeros más grandes
+        const brightness = this.getCoverage(color);
+        const holeCoverage = 1 - brightness;
+
+        if (holeCoverage <= 0.06) continue;
+
+        this.drawDot(ctx, x, y, holeCoverage, spacing, dotSize);
+      }
+    }
+
+    ctx.restore();
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  renderDots(outputCanvas) {
     const spacing = Math.max(2, Number(this.options.spacing) || 8);
     const dotSize = Math.max(0.5, Number(this.options.dotSize) || 4);
     const angle = (Number(this.options.angle) || 0) * Math.PI / 180;
@@ -190,6 +257,16 @@ class HalftoneEngine {
     ctx.restore();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+  }
+
+  render(outputCanvas) {
+    if (!this.imageData) return;
+
+    if (this.options.mode === "knockout") {
+      this.renderKnockout(outputCanvas);
+    } else {
+      this.renderDots(outputCanvas);
+    }
   }
 
   getImageDataURL(canvas) {
