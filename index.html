@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d1d">
+  <title>Pixeod Studio</title>
+  <link rel="stylesheet" href="css/style.css?v=4">
+
+  <style>
+    .shape-select {
+      width: 100%;
+      padding: 11px 12px;
+      color: #f5f1ff;
+      background: #211b35;
+      border: 1px solid #493761;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+      accent-color: #9b65ff;
+    }
+
+    .shape-select:focus {
+      border-color: #9b65ff;
+    }
+
+    .shape-select option {
+      background: #19152a;
+      color: #f5f1ff;
+    }
+
+    .bg-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bg-label {
+      font-size: 11px;
+      color: #b7aad0;
+      margin-right: 4px;
+    }
+
+    .bg-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #493761;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .bg-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .bg-btn.active {
+      border-color: #9b65ff;
+      box-shadow: 0 0 0 2px rgba(155, 101, 255, 0.35);
+    }
+
+    .bg-btn.transparent {
+      background-image:
+        linear-gradient(45deg, #2d2542 25%, transparent 25%),
+        linear-gradient(-45deg, #2d2542 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2d2542 75%),
+        linear-gradient(-45deg, transparent 75%, #2d2542 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: #19152a;
+    }
+
+    .bg-btn.black { background: #000000; }
+    .bg-btn.white { background: #ffffff; }
+    .bg-btn.gray { background: #3b3b42; }
+
+    .preview-container.bg-black,
+    .lightbox-stage.bg-black {
+      background: #000000 !important;
+      background-image: none !important;
+    }
+
+    .preview-container.bg-white,
+    .lightbox-stage.bg-white {
+      background: #ffffff !important;
+      background-image: none !important;
+    }
+
+    .preview-container.bg-gray,
+    .lightbox-stage.bg-gray {
+      background: #3b3b42 !important;
+      background-image: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">P</div>
+    <div>
+      <h1>PIXEOD <span>STUDIO</span></h1>
+      <small>HALFTONE DESIGN LAB</small>
+    </div>
+  </div>
+  <span class="beta">BETA</span>
+</header>
+
+<main class="studio">
+
+  <section class="workspace">
+
+    <div class="workspace-heading">
+      <div>
+        <h2>Área de trabajo</h2>
+        <p>Toca la imagen para verla en grande</p>
+      </div>
+
+      <label class="upload-button" for="imageInput">
+        <span>＋</span> Subir imagen
+      </label>
+      <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div class="preview-container" id="previewContainer">
+      <div class="empty-state" id="emptyState">
+        <div class="upload-symbol">＋</div>
+        <h3>Tu diseño comienza aquí</h3>
+        <p>Selecciona o arrastra una imagen para crear tu semitono.</p>
+        <label for="imageInput" class="empty-upload">
+          Seleccionar imagen
+        </label>
+      </div>
+
+      <canvas id="previewCanvas" title="Toca para ver en grande"></canvas>
+      <span class="zoom-hint" id="zoomHint">🔍 Ver en grande</span>
+      <div class="preview-loading" id="loading">Procesando...</div>
+    </div>
+
+    <div class="preview-footer">
+      <span id="imageInfo">Sin imagen cargada</span>
+      <div class="bg-selector">
+        <span class="bg-label">Fondo:</span>
+        <button type="button" class="bg-btn transparent active" data-bg="transparent" title="Transparente"></button>
+        <button type="button" class="bg-btn black" data-bg="black" title="Negro (Camiseta oscura)"></button>
+        <button type="button" class="bg-btn white" data-bg="white" title="Blanco (Camiseta clara)"></button>
+        <button type="button" class="bg-btn gray" data-bg="gray" title="Gris"></button>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="controls-panel">
+
+    <div class="controls-heading">
+      <div>
+        <h2>Ajustes del semitono</h2>
+        <p>Personaliza el acabado de tu diseño</p>
+      </div>
+      <span class="settings-icon">⚙</span>
+    </div>
+
+    <!-- PRESETS RÁPIDOS -->
+    <div class="presets-box">
+      <span class="presets-label">Presets rápidos</span>
+      <div class="presets-grid">
+        <button type="button" class="preset-btn" data-preset="dtfDark">DTF Oscuro</button>
+        <button type="button" class="preset-btn" data-preset="dtfLight">DTF Claro</button>
+        <button type="button" class="preset-btn" data-preset="comic">Cómic / Pop</button>
+        <button type="button" class="preset-btn" data-preset="fine">Sutil / Fino</button>
+      </div>
+    </div>
+
+    <div class="control-grid">
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="dotShape">Forma del punto</label>
+        </div>
+
+        <select id="dotShape" class="shape-select">
+          <option value="circle">Circular</option>
+          <option value="ellipse">Elíptico</option>
+          <option value="square">Cuadrado</option>
+          <option value="diamond" selected>Diamante ♦</option>
+        </select>
+      </div>
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="dotSize">Tamaño del punto</label>
+          <output id="dotSizeValue">5</output>
+        </div>
+        <input type="range" id="dotSize" min="1" max="12" value="5" step="0.5">
+      </div>
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="spacing">Frecuencia / Espaciado</label>
+          <output id="spacingValue">12</output>
+        </div>
+        <input type="range" id="spacing" min="3" max="28" value="12">
+      </div>
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="contrast">Contraste</label>
+          <output id="contrastValue">118</output>
+        </div>
+        <input type="range" id="contrast" min="50" max="200" value="118">
+      </div>
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="vibrance">Vibración de color</label>
+          <output id="vibranceValue">122%</output>
+        </div>
+        <input type="range" id="vibrance" min="80" max="180" value="122">
+      </div>
+
+      <div class="control-item">
+        <div class="control-label">
+          <label for="angle">Ángulo</label>
+          <output id="angleValue">45°</output>
+        </div>
+        <input type="range" id="angle" min="0" max="90" value="45">
+      </div>
+
+    </div>
+
+    <label class="switch-row">
+      <span>
+        <strong>Invertir puntos</strong>
+        <small>Invierte el comportamiento de luminosidad</small>
+      </span>
+      <input type="checkbox" id="invert">
+      <span class="switch"></span>
+    </label>
+
+    <div class="color-note">
+      <span class="color-dot"></span>
+      <div>
+        <strong>Modo RGB a todo color</strong>
+        <small>Vista previa rápida · Descarga en resolución original.</small>
+      </div>
+    </div>
+
+    <button id="downloadBtn" class="download-button" disabled>
+      ↓ Descargar diseño PNG
+    </button>
+
+    <button id="resetBtn" class="reset-button">
+      Restablecer ajustes
+    </button>
+
+    <details class="dtf-guide">
+      <summary>💡 Guía rápida para imprimir en DTF</summary>
+      <div class="dtf-guide-content">
+        <p><strong>1. Tamaño real (300 DPI):</strong> Tu archivo se descarga con su resolución original y fondo transparente. Monta el PNG en tu programa RIP o editor al tamaño final en cm.</p>
+        <p><strong>2. Puntos resistentes:</strong> En DTF, evita puntos muy pequeños (tamaño <code>1–1.5</code> en fotos pequeñas), ya que pueden no retener bien el polvo poliamida al lavar.</p>
+        <p><strong>3. Tacto suave:</strong> Los semitonos convierten los bordes difuminados en puntos sólidos, logrando estampados que respiran y no se sienten como plástico.</p>
+      </div>
+    </details>
+
+  </section>
+
+</main>
+
+<!-- VISOR EN GRANDE / ZOOM -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox-bar">
+    <span>Vista detallada</span>
+    <div class="lightbox-actions">
+      <button type="button" id="lightboxZoomBtn" class="lb-btn">🔍 Zoom 2x</button>
+      <button type="button" id="lightboxCloseBtn" class="lb-btn close">✕ Cerrar</button>
+    </div>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+    <img id="lightboxImg" alt="Vista detallada del semitono">
+  </div>
+</div>
+
+<footer>
+  PIXEOD STUDIO · CREATIVE PRINT TECHNOLOGY
+</footer>
+
+<script src="js/halftone.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+
+</body>
+</html>
+
