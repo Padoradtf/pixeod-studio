@@ -3,292 +3,186 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100d1d">
-  <title>Pixeod Studio</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
-
-  <style>
-    .shape-select {
-      width: 100%;
-      padding: 11px 12px;
-      color: #f5f1ff;
-      background: #211b35;
-      border: 1px solid #493761;
-      border-radius: 8px;
-      font-size: 12px;
-      outline: none;
-      accent-color: #9b65ff;
-    }
-
-    .shape-select:focus {
-      border-color: #9b65ff;
-    }
-
-    .shape-select option {
-      background: #19152a;
-      color: #f5f1ff;
-    }
-
-    .bg-selector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bg-label {
-      font-size: 11px;
-      color: #b7aad0;
-      margin-right: 4px;
-    }
-
-    .bg-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 2px solid #493761;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-
-    .bg-btn:hover {
-      transform: scale(1.08);
-    }
-
-    .bg-btn.active {
-      border-color: #9b65ff;
-      box-shadow: 0 0 0 2px rgba(155, 101, 255, 0.35);
-    }
-
-    .bg-btn.transparent {
-      background-image:
-        linear-gradient(45deg, #2d2542 25%, transparent 25%),
-        linear-gradient(-45deg, #2d2542 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #2d2542 75%),
-        linear-gradient(-45deg, transparent 75%, #2d2542 75%);
-      background-size: 10px 10px;
-      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
-      background-color: #19152a;
-    }
-
-    .bg-btn.black { background: #000000; }
-    .bg-btn.white { background: #ffffff; }
-    .bg-btn.gray { background: #3b3b42; }
-
-    .preview-container.bg-black,
-    .lightbox-stage.bg-black {
-      background: #000000 !important;
-      background-image: none !important;
-    }
-
-    .preview-container.bg-white,
-    .lightbox-stage.bg-white {
-      background: #ffffff !important;
-      background-image: none !important;
-    }
-
-    .preview-container.bg-gray,
-    .lightbox-stage.bg-gray {
-      background: #3b3b42 !important;
-      background-image: none !important;
-    }
-  </style>
+  <title>Pixeod Studio — Laboratorio de Semitonos</title>
+  <link rel="stylesheet" href="CSS/styles.css?v=2">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">P</div>
-    <div>
-      <h1>PIXEOD <span>STUDIO</span></h1>
-      <small>HALFTONE DESIGN LAB</small>
-    </div>
-  </div>
-  <span class="beta">BETA</span>
-</header>
-
-<main class="studio">
-
-  <section class="workspace">
-
-    <div class="workspace-heading">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
       <div>
-        <h2>Área de trabajo</h2>
-        <p>Toca la imagen para verla en grande</p>
+        <h1>PIXEOD <span>STUDIO</span></h1>
+        <small>LABORATORIO DE SEMITONOS AM</small>
+      </div>
+    </div>
+    <span class="beta">PRO</span>
+  </header>
+
+  <main class="studio">
+    <!-- ÁREA DE VISTA PREVIA -->
+    <section class="workspace">
+      <div class="workspace-heading">
+        <div>
+          <h2>Vista previa</h2>
+          <p>Arrastra tu imagen o toca el botón para cargar</p>
+        </div>
+        <label for="imageInput" class="upload-button">📁 Subir imagen</label>
+        <input type="file" id="imageInput" accept="image/*">
       </div>
 
-      <label class="upload-button" for="imageInput">
-        <span>＋</span> Subir imagen
+      <div class="preview-container" id="previewContainer">
+        <div class="empty-state" id="emptyState">
+          <div class="upload-symbol">↑</div>
+          <h3>Sube tu diseño</h3>
+          <p>Compatible con PNG, JPG y WEBP. Procesado 100% en tu dispositivo.</p>
+          <label for="imageInput" class="empty-upload">Elegir archivo</label>
+        </div>
+
+        <canvas id="previewCanvas"></canvas>
+
+        <button type="button" class="zoom-hint" id="zoomHint">🔍 Ver en grande</button>
+        <div class="preview-loading" id="loading">Procesando...</div>
+      </div>
+
+      <div class="preview-footer">
+        <span id="imageInfo">Sin imagen cargada</span>
+        <div class="bg-selector" style="display:flex; gap:6px; align-items:center;">
+          <span>Fondo:</span>
+          <button type="button" class="bg-btn active" data-bg="transparent" title="Transparente">◫</button>
+          <button type="button" class="bg-btn" data-bg="black" title="Negro">⬛</button>
+          <button type="button" class="bg-btn" data-bg="white" title="Blanco">⬜</button>
+          <button type="button" class="bg-btn" data-bg="gray" title="Gris">▦</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DE CONTROLES -->
+    <aside class="controls-panel">
+      <div class="controls-heading">
+        <div>
+          <h2>Ajustes de Semitono</h2>
+          <p>Personaliza la trama para DTF o sublimación</p>
+        </div>
+        <span class="settings-icon">⚙</span>
+      </div>
+
+      <div class="presets-box">
+        <span class="presets-label">Ajustes rápidos (Presets):</span>
+        <div class="presets-grid">
+          <button type="button" class="preset-btn" data-preset="dtfDark">DTF Prenda Oscura</button>
+          <button type="button" class="preset-btn" data-preset="dtfLight">DTF Prenda Clara</button>
+          <button type="button" class="preset-btn" data-preset="comic">Estilo Cómic</button>
+          <button type="button" class="preset-btn" data-preset="fine">Trama Fina HD</button>
+        </div>
+      </div>
+
+      <div class="control-grid">
+        <div class="control-item">
+          <label class="control-label" for="dotShape">Forma del punto</label>
+          <select id="dotShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
+            <option value="diamond">Diamante</option>
+            <option value="circle">Círculo</option>
+            <option value="ellipse">Elipse</option>
+            <option value="square">Cuadrado</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label class="control-label" for="dotSize">
+            <span>Tamaño</span>
+            <output id="dotSizeValue">5</output>
+          </label>
+          <input type="range" id="dotSize" min="1" max="15" step="0.5" value="5">
+        </div>
+
+        <div class="control-item">
+          <label class="control-label" for="spacing">
+            <span>Espaciado</span>
+            <output id="spacingValue">12</output>
+          </label>
+          <input type="range" id="spacing" min="4" max="30" step="1" value="12">
+        </div>
+
+        <div class="control-item">
+          <label class="control-label" for="contrast">
+            <span>Contraste</span>
+            <output id="contrastValue">118</output>
+          </label>
+          <input type="range" id="contrast" min="50" max="200" step="1" value="118">
+        </div>
+
+        <div class="control-item">
+          <label class="control-label" for="vibrance">
+            <span>Vibración</span>
+            <output id="vibranceValue">122%</output>
+          </label>
+          <input type="range" id="vibrance" min="0" max="200" step="1" value="122">
+        </div>
+
+        <div class="control-item">
+          <label class="control-label" for="angle">
+            <span>Ángulo</span>
+            <output id="angleValue">45°</output>
+          </label>
+          <input type="range" id="angle" min="0" max="90" step="1" value="45">
+        </div>
+      </div>
+
+      <label class="switch-row" for="invert">
+        <div>
+          <strong>Invertir trama</strong>
+          <small>Útil para camisetas negras u oscuras</small>
+        </div>
+        <input type="checkbox" id="invert">
+        <span class="switch"></span>
       </label>
-      <input type="file" id="imageInput" accept="image/*">
-    </div>
 
-    <div class="preview-container" id="previewContainer">
-      <div class="empty-state" id="emptyState">
-        <div class="upload-symbol">＋</div>
-        <h3>Tu diseño comienza aquí</h3>
-        <p>Selecciona o arrastra una imagen para crear tu semitono.</p>
-        <label for="imageInput" class="empty-upload">
-          Seleccionar imagen
-        </label>
-      </div>
-
-      <canvas id="previewCanvas" title="Toca para ver en grande"></canvas>
-      <span class="zoom-hint" id="zoomHint">🔍 Ver en grande</span>
-      <div class="preview-loading" id="loading">Procesando...</div>
-    </div>
-
-    <div class="preview-footer">
-      <span id="imageInfo">Sin imagen cargada</span>
-      <div class="bg-selector">
-        <span class="bg-label">Fondo:</span>
-        <button type="button" class="bg-btn transparent active" data-bg="transparent" title="Transparente"></button>
-        <button type="button" class="bg-btn black" data-bg="black" title="Negro (Camiseta oscura)"></button>
-        <button type="button" class="bg-btn white" data-bg="white" title="Blanco (Camiseta clara)"></button>
-        <button type="button" class="bg-btn gray" data-bg="gray" title="Gris"></button>
-      </div>
-    </div>
-
-  </section>
-
-  <section class="controls-panel">
-
-    <div class="controls-heading">
-      <div>
-        <h2>Ajustes del semitono</h2>
-        <p>Personaliza el acabado de tu diseño</p>
-      </div>
-      <span class="settings-icon">⚙</span>
-    </div>
-
-    <!-- PRESETS RÁPIDOS -->
-    <div class="presets-box">
-      <span class="presets-label">Presets rápidos</span>
-      <div class="presets-grid">
-        <button type="button" class="preset-btn" data-preset="dtfDark">DTF Oscuro</button>
-        <button type="button" class="preset-btn" data-preset="dtfLight">DTF Claro</button>
-        <button type="button" class="preset-btn" data-preset="comic">Cómic / Pop</button>
-        <button type="button" class="preset-btn" data-preset="fine">Sutil / Fino</button>
-      </div>
-    </div>
-
-    <div class="control-grid">
-
-      <div class="control-item">
-        <div class="control-label">
-          <label for="dotShape">Forma del punto</label>
+      <div class="color-note">
+        <span class="color-dot"></span>
+        <div>
+          <strong>Color original conservado</strong>
+          <small>Exporta en PNG transparente de alta calidad.</small>
         </div>
-
-        <select id="dotShape" class="shape-select">
-          <option value="circle">Circular</option>
-          <option value="ellipse">Elíptico</option>
-          <option value="square">Cuadrado</option>
-          <option value="diamond" selected>Diamante ♦</option>
-        </select>
       </div>
 
-      <div class="control-item">
-        <div class="control-label">
-          <label for="dotSize">Tamaño del punto</label>
-          <output id="dotSizeValue">5</output>
+      <button type="button" class="download-button" id="downloadBtn" disabled>
+        ⬇ Descargar diseño PNG
+      </button>
+      <button type="button" class="reset-button" id="resetBtn">
+        ↺ Restablecer ajustes
+      </button>
+
+      <details class="dtf-guide">
+        <summary>Guía rápida para DTF</summary>
+        <div class="dtf-guide-content">
+          <p><strong>Prenda negra:</strong> Usa el preset <code>DTF Prenda Oscura</code> y prueba el fondo negro para verificar el degradado.</p>
+          <p><strong>Resolución:</strong> El archivo final se exporta con fondo transparente listo para imprimir en tu RIP.</p>
         </div>
-        <input type="range" id="dotSize" min="1" max="12" value="5" step="0.5">
-      </div>
+      </details>
+    </aside>
+  </main>
 
-      <div class="control-item">
-        <div class="control-label">
-          <label for="spacing">Frecuencia / Espaciado</label>
-          <output id="spacingValue">12</output>
-        </div>
-        <input type="range" id="spacing" min="3" max="28" value="12">
-      </div>
-
-      <div class="control-item">
-        <div class="control-label">
-          <label for="contrast">Contraste</label>
-          <output id="contrastValue">118</output>
-        </div>
-        <input type="range" id="contrast" min="50" max="200" value="118">
-      </div>
-
-      <div class="control-item">
-        <div class="control-label">
-          <label for="vibrance">Vibración de color</label>
-          <output id="vibranceValue">122%</output>
-        </div>
-        <input type="range" id="vibrance" min="80" max="180" value="122">
-      </div>
-
-      <div class="control-item">
-        <div class="control-label">
-          <label for="angle">Ángulo</label>
-          <output id="angleValue">45°</output>
-        </div>
-        <input type="range" id="angle" min="0" max="90" value="45">
-      </div>
-
-    </div>
-
-    <label class="switch-row">
-      <span>
-        <strong>Invertir puntos</strong>
-        <small>Invierte el comportamiento de luminosidad</small>
-      </span>
-      <input type="checkbox" id="invert">
-      <span class="switch"></span>
-    </label>
-
-    <div class="color-note">
-      <span class="color-dot"></span>
-      <div>
-        <strong>Modo RGB a todo color</strong>
-        <small>Vista previa rápida · Descarga en resolución original.</small>
+  <!-- VISOR PANTALLA COMPLETA -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-bar">
+      <span>Vista detallada</span>
+      <div class="lightbox-actions">
+        <button type="button" class="lb-btn" id="lightboxZoomBtn">🔍 Zoom 2x</button>
+        <button type="button" class="lb-btn close" id="lightboxCloseBtn">✕ Cerrar</button>
       </div>
     </div>
-
-    <button id="downloadBtn" class="download-button" disabled>
-      ↓ Descargar diseño PNG
-    </button>
-
-    <button id="resetBtn" class="reset-button">
-      Restablecer ajustes
-    </button>
-
-    <details class="dtf-guide">
-      <summary>💡 Guía rápida para imprimir en DTF</summary>
-      <div class="dtf-guide-content">
-        <p><strong>1. Tamaño real (300 DPI):</strong> Tu archivo se descarga con su resolución original y fondo transparente. Monta el PNG en tu programa RIP o editor al tamaño final en cm.</p>
-        <p><strong>2. Puntos resistentes:</strong> En DTF, evita puntos muy pequeños (tamaño <code>1–1.5</code> en fotos pequeñas), ya que pueden no retener bien el polvo poliamida al lavar.</p>
-        <p><strong>3. Tacto suave:</strong> Los semitonos convierten los bordes difuminados en puntos sólidos, logrando estampados que respiran y no se sienten como plástico.</p>
-      </div>
-    </details>
-
-  </section>
-
-</main>
-
-<!-- VISOR EN GRANDE / ZOOM -->
-<div class="lightbox" id="lightbox" aria-hidden="true">
-  <div class="lightbox-bar">
-    <span>Vista detallada</span>
-    <div class="lightbox-actions">
-      <button type="button" id="lightboxZoomBtn" class="lb-btn">🔍 Zoom 2x</button>
-      <button type="button" id="lightboxCloseBtn" class="lb-btn close">✕ Cerrar</button>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" alt="Vista ampliada del diseño en semitono">
     </div>
   </div>
-  <div class="lightbox-stage" id="lightboxStage">
-    <img id="lightboxImg" alt="Vista detallada del semitono">
-  </div>
-</div>
 
-<footer>
-  PIXEOD STUDIO · CREATIVE PRINT TECHNOLOGY
-</footer>
+  <footer>
+    PIXEOD STUDIO © 2026 — PROCESAMIENTO LOCAL HD
+  </footer>
 
-<script src="js/halftone.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
-
+  <!-- Asegúrate de mantener el nombre exacto de tu archivo de motor (ej. HalftoneEngine.js o halftone.js) -->
+  <script src="js/halftone.js"></script>
+  <script src="js/App.js?v=2"></script>
 </body>
 </html>
-
