@@ -321,7 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 30);
   }
 
-  // Comunicación con Blogger (Firebase / VIP / 2 pruebas)
+  // Comunicación con Blogger (Firebase / VIP / 2 pruebas) — SIN alert() nativos
   window.addEventListener("message", (event) => {
     const data = event.data;
     if (!data || data.type !== "PIXEOD_DOWNLOAD_RESPONSE") return;
@@ -329,14 +329,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (data.allowed) {
       ejecutarDescargaPNG();
     } else {
+      // Solo restauramos el botón y dejamos que Blogger muestre su propio modal
       loading.classList.remove("active");
       loading.textContent = "Procesando...";
       downloadBtn.disabled = false;
-      if (data.reason === "no_trials") {
-        alert("Ya agotaste tus 2 descargas gratuitas. Activa tu plan VIP para descargar sin límites.");
-      } else if (data.reason === "not_logged_in") {
-        alert("Inicia sesión en Pixeod para usar tus pruebas gratuitas y descargar tu diseño.");
-      }
     }
   });
 
