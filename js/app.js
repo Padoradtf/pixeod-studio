@@ -274,7 +274,8 @@ document.addEventListener("DOMContentLoaded", () => {
     scheduleRender();
   });
 
-  downloadBtn.addEventListener("click", () => {
+  // Función que ejecuta la exportación y descarga real en PNG
+  function ejecutarDescargaPNG() {
     if (!currentImage) return;
 
     loading.textContent = "Exportando en HD...";
@@ -315,8 +316,50 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("Error al exportar el diseño.");
       }
     }, 30);
+  }
+
+  // Escuchar la autorización enviada desde Blogger (Firebase / VIP / 2 pruebas)
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.type !== "PIXEOD_DOWNLOAD_RESPONSE") return;
+
+    if (data.allowed) {
+      ejecutarDescargaPNG();
+    } else {
+      loading.classList.remove("active");
+      loading.textContent = "Procesando...";
+      downloadBtn.disabled = false;
+      if (data.reason === "no_trials") {
+        alert("Ya agotaste tus 2 descargas gratuitas. Activa tu plan VIP para descargar sin límites.");
+      } else if (data.reason === "not_logged_in") {
+        alert("Inicia sesión en Pixeod para usar tus pruebas gratuitas y descargar tu diseño.");
+      }
+    }
+  });
+
+  // Al pulsar "Descargar diseño PNG"
+  downloadBtn.addEventListener("click", () => {
+    if (!currentImage) return;
+
+    if (window.parent && window.parent !== window) {
+      loading.textContent = "Verificando cuenta...";
+      loading.classList.add("active");
+      downloadBtn.disabled = true;
+
+      window.parent.postMessage({ type: "PIXEOD_DOWNLOAD_REQUEST" }, "*");
+
+      setTimeout(() => {
+        if (loading.textContent === "Verificando cuenta...") {
+          loading.classList.remove("active");
+          loading.textContent = "Procesando...";
+          downloadBtn.disabled = false;
+          alert("No se pudo verificar tu cuenta. Recarga la página e intenta de nuevo.");
+        }
+      }, 5000);
+    } else {
+      ejecutarDescargaPNG();
+    }
   });
 
   updateLabels();
 });
-
