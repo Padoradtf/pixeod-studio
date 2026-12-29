@@ -223,6 +223,42 @@ input[type="range"] { width: 100%; accent-color: var(--accent); touch-action: no
 .download-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .reset-button { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
 
+/* ===== SELECTOR DE FONDO ===== */
+.bg-btn {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.bg-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.preview-container.bg-black,
+.lightbox-stage.bg-black {
+  background: #000000 !important;
+  background-image: none !important;
+}
+
+.preview-container.bg-white,
+.lightbox-stage.bg-white {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+.preview-container.bg-gray,
+.lightbox-stage.bg-gray {
+  background: #2f2f35 !important;
+  background-image: none !important;
+}
+
 /* ===== GUÍA RÁPIDA DTF ===== */
 .dtf-guide {
   margin-top: 14px;
@@ -267,14 +303,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); touch-action: no
   line-height: 1.5;
 }
 
-.dtf-guide-content p {
-  margin-top: 9px;
-}
-
-.dtf-guide-content strong {
-  color: var(--text-main);
-}
-
+.dtf-guide-content p { margin-top: 9px; }
+.dtf-guide-content strong { color: var(--text-main); }
 .dtf-guide-content code {
   background: rgba(155, 101, 255, 0.16);
   color: #d9c5ff;
@@ -319,46 +349,22 @@ footer { text-align: center; padding: 18px 16px; font-size: 10px; letter-spacing
 
 /* ===== VISTA PREVIA FIJA EN MÓVILES ===== */
 @media (max-width: 899px) {
-  .topbar {
-    padding: 8px 14px;
-  }
-
-  .studio {
-    padding: 8px;
-    gap: 12px;
-  }
-
+  .topbar { padding: 8px 14px; }
+  .studio { padding: 8px; gap: 12px; }
   .workspace {
     position: sticky;
-    top: 52px; /* Debajo del topbar de Pixeod Studio */
+    top: 52px;
     z-index: 15;
     padding: 10px 12px;
     background: var(--bg-panel);
     border-color: rgba(155, 101, 255, 0.4);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
   }
-
-  .workspace-heading {
-    margin-bottom: 8px;
-  }
-
-  .workspace-heading p {
-    display: none; /* Oculta el subtítulo en móvil para ganar espacio */
-  }
-
-  .preview-container {
-    min-height: 200px;
-    max-height: 36vh;
-    padding: 8px;
-  }
-
-  .preview-container canvas {
-    max-height: 32vh;
-  }
-
-  .preview-footer {
-    margin-top: 8px;
-  }
+  .workspace-heading { margin-bottom: 8px; }
+  .workspace-heading p { display: none; }
+  .preview-container { min-height: 200px; max-height: 36vh; padding: 8px; }
+  .preview-container canvas { max-height: 32vh; }
+  .preview-footer { margin-top: 8px; }
 }
 
 @media (min-width: 900px) {
