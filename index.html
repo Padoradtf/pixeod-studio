@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pixeod Studio — Laboratorio de Semitonos</title>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -70,14 +70,22 @@
       <div class="presets-box">
         <span class="presets-label">Ajustes rápidos (Presets):</span>
         <div class="presets-grid">
+          <button type="button" class="preset-btn active" data-preset="dtfKnockout">DTF Perforado Pro</button>
           <button type="button" class="preset-btn" data-preset="dtfDark">DTF Prenda Oscura</button>
           <button type="button" class="preset-btn" data-preset="dtfLight">DTF Prenda Clara</button>
           <button type="button" class="preset-btn" data-preset="comic">Estilo Cómic</button>
-          <button type="button" class="preset-btn" data-preset="fine">Trama Fina HD</button>
         </div>
       </div>
 
       <div class="control-grid">
+        <div class="control-item" style="grid-column: 1 / -1;">
+          <label class="control-label" for="mode">Modo de semitono</label>
+          <select id="mode" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-weight:600;">
+            <option value="knockout">Perforado DTF (Knockout — Máxima nitidez)</option>
+            <option value="dots">Puntos AM (Clásico sobre transparente)</option>
+          </select>
+        </div>
+
         <div class="control-item">
           <label class="control-label" for="dotShape">Forma del punto</label>
           <select id="dotShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
@@ -91,9 +99,9 @@
         <div class="control-item">
           <label class="control-label" for="dotSize">
             <span>Tamaño</span>
-            <output id="dotSizeValue">5</output>
+            <output id="dotSizeValue">4.5</output>
           </label>
-          <input type="range" id="dotSize" min="1" max="15" step="0.5" value="5">
+          <input type="range" id="dotSize" min="1" max="15" step="0.5" value="4.5">
         </div>
 
         <div class="control-item">
@@ -107,17 +115,17 @@
         <div class="control-item">
           <label class="control-label" for="contrast">
             <span>Contraste</span>
-            <output id="contrastValue">118</output>
+            <output id="contrastValue">125</output>
           </label>
-          <input type="range" id="contrast" min="50" max="200" step="1" value="118">
+          <input type="range" id="contrast" min="50" max="200" step="1" value="125">
         </div>
 
         <div class="control-item">
           <label class="control-label" for="vibrance">
             <span>Vibración</span>
-            <output id="vibranceValue">122%</output>
+            <output id="vibranceValue">118%</output>
           </label>
-          <input type="range" id="vibrance" min="0" max="200" step="1" value="122">
+          <input type="range" id="vibrance" min="0" max="200" step="1" value="118">
         </div>
 
         <div class="control-item">
@@ -132,7 +140,7 @@
       <label class="switch-row" for="invert">
         <div>
           <strong>Invertir trama</strong>
-          <small>Útil para camisetas negras u oscuras</small>
+          <small>Útil para alternar entre prenda oscura y clara</small>
         </div>
         <input type="checkbox" id="invert">
         <span class="switch"></span>
@@ -156,7 +164,7 @@
       <details class="dtf-guide">
         <summary>Guía rápida para DTF</summary>
         <div class="dtf-guide-content">
-          <p><strong>Prenda negra:</strong> Usa el preset <code>DTF Prenda Oscura</code> y prueba el fondo negro para verificar el degradado.</p>
+          <p><strong>Prenda negra (Máxima nitidez):</strong> Usa <code>DTF Perforado Pro</code>. Conserva todos los bordes y perfora los tonos oscuros.</p>
           <p><strong>Resolución:</strong> El archivo final se exporta con fondo transparente listo para imprimir en tu RIP.</p>
         </div>
       </details>
@@ -181,7 +189,7 @@
     PIXEOD STUDIO © 2026 — PROCESAMIENTO LOCAL HD
   </footer>
 
-  <script src="js/halftone.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/halftone.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
