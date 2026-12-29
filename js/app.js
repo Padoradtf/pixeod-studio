@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
 
   const controls = {
+    mode: document.getElementById("mode"),
     dotShape: document.getElementById("dotShape"),
     dotSize: document.getElementById("dotSize"),
     spacing: document.getElementById("spacing"),
@@ -37,10 +38,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const PRESETS = {
-    dtfDark:  { dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 125, angle: 45, invert: false, bg: "black" },
-    dtfLight: { dotShape: "circle",  dotSize: 4,   spacing: 12, contrast: 115, vibrance: 118, angle: 45, invert: false, bg: "white" },
-    comic:    { dotShape: "circle",  dotSize: 5.5, spacing: 16, contrast: 155, vibrance: 145, angle: 45, invert: false },
-    fine:     { dotShape: "ellipse", dotSize: 3.5, spacing: 8,  contrast: 110, vibrance: 115, angle: 30, invert: false }
+    dtfKnockout: { mode: "knockout", dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 118, angle: 45, invert: false, bg: "black" },
+    dtfDark:     { mode: "dots",     dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 125, angle: 45, invert: false, bg: "black" },
+    dtfLight:    { mode: "dots",     dotShape: "circle",  dotSize: 4,   spacing: 12, contrast: 115, vibrance: 118, angle: 45, invert: false, bg: "white" },
+    comic:       { mode: "dots",     dotShape: "circle",  dotSize: 5.5, spacing: 16, contrast: 155, vibrance: 145, angle: 45, invert: false }
   };
 
   const engine = new HalftoneEngine();
@@ -59,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getOptions() {
     return {
+      mode: controls.mode ? controls.mode.value : "knockout",
       dotShape: controls.dotShape.value,
       dotSize: Number(controls.dotSize.value),
       spacing: Number(controls.spacing.value),
@@ -173,6 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
       presetButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
 
+      if (controls.mode && p.mode) controls.mode.value = p.mode;
       controls.dotShape.value = p.dotShape;
       controls.dotSize.value = p.dotSize;
       controls.spacing.value = p.spacing;
@@ -263,11 +266,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   resetBtn.addEventListener("click", () => {
     presetButtons.forEach((b) => b.classList.remove("active"));
+    if (controls.mode) controls.mode.value = "knockout";
     controls.dotShape.value = "diamond";
-    controls.dotSize.value = 5;
+    controls.dotSize.value = 4.5;
     controls.spacing.value = 12;
-    controls.contrast.value = 118;
-    controls.vibrance.value = 122;
+    controls.contrast.value = 125;
+    controls.vibrance.value = 118;
     controls.angle.value = 45;
     controls.invert.checked = false;
     scheduleRender();
