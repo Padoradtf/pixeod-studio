@@ -280,20 +280,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); touch-action: no
   justify-content: space-between;
 }
 
-.dtf-guide summary::-webkit-details-marker {
-  display: none;
-}
-
-.dtf-guide summary::after {
-  content: "+";
-  color: var(--accent);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.dtf-guide[open] summary::after {
-  content: "−";
-}
+.dtf-guide summary::-webkit-details-marker { display: none; }
+.dtf-guide summary::after { content: "+"; color: var(--accent); font-size: 16px; font-weight: 700; }
+.dtf-guide[open] summary::after { content: "−"; }
 
 .dtf-guide-content {
   padding: 0 14px 12px;
