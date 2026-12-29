@@ -316,28 +316,50 @@ input[type="range"] { width: 100%; accent-color: var(--accent); touch-action: no
 .lightbox-stage img.zoomed { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
 
 footer { text-align: center; padding: 18px 16px; font-size: 10px; letter-spacing: 1.5px; color: var(--text-muted); }
+
 /* ===== VISTA PREVIA FIJA EN MÓVILES ===== */
-@media (max-width: 768px) {
-  .workspace-card,
-  .preview-panel,
-  .canvas-container {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: #120e1c; /* Mismo fondo oscuro de Pixeod Studio */
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(168, 85, 247, 0.35);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+@media (max-width: 899px) {
+  .topbar {
+    padding: 8px 14px;
   }
 
-  /* Reducir altura de la imagen en móvil para que quepan imagen + controles */
-  .canvas-wrapper,
-  .preview-area {
+  .studio {
+    padding: 8px;
+    gap: 12px;
+  }
+
+  .workspace {
+    position: sticky;
+    top: 52px; /* Debajo del topbar de Pixeod Studio */
+    z-index: 15;
+    padding: 10px 12px;
+    background: var(--bg-panel);
+    border-color: rgba(155, 101, 255, 0.4);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+  }
+
+  .workspace-heading {
+    margin-bottom: 8px;
+  }
+
+  .workspace-heading p {
+    display: none; /* Oculta el subtítulo en móvil para ganar espacio */
+  }
+
+  .preview-container {
+    min-height: 200px;
     max-height: 36vh;
-    overflow: hidden;
+    padding: 8px;
+  }
+
+  .preview-container canvas {
+    max-height: 32vh;
+  }
+
+  .preview-footer {
+    margin-top: 8px;
   }
 }
-
 
 @media (min-width: 900px) {
   .studio { grid-template-columns: minmax(0, 1.45fr) 360px; align-items: start; padding: 24px; gap: 24px; }
@@ -345,4 +367,3 @@ footer { text-align: center; padding: 18px 16px; font-size: 10px; letter-spacing
   .preview-container { min-height: 520px; }
   .preview-container canvas { max-height: 74vh; }
 }
-
