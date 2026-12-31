@@ -1,6 +1,6 @@
 /* =========================================================
-   PIXEOD STUDIO — CSS MOBILE-FIRST PRO (v9)
-   Limpio, amplio y cómodo para usar con una mano en celular
+   PIXEOD STUDIO — CSS MOBILE-FIRST PRO (v10)
+   Vista previa FIJA arriba mientras haces scroll en ajustes
    ========================================================= */
 
 :root {
@@ -34,19 +34,18 @@ html, body {
   color: var(--text-main);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
   line-height: 1.45;
-  overflow-x: hidden;
 }
 
 /* ================= HEADER ================= */
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  background: rgba(9, 9, 13, 0.9);
+  padding: 10px 14px;
+  background: rgba(9, 9, 13, 0.96);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -58,20 +57,20 @@ html, body {
 }
 
 .brand-icon {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: linear-gradient(135deg, #0ea5e9, #6366f1);
   color: #fff;
   font-weight: 900;
-  font-size: 19px;
+  font-size: 18px;
   display: grid;
   place-items: center;
   box-shadow: 0 0 14px var(--accent-glow);
 }
 
 .brand h1 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1.1;
@@ -83,10 +82,10 @@ html, body {
 
 .brand small {
   display: block;
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .beta {
@@ -105,10 +104,10 @@ html, body {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 12px 12px 28px;
+  padding: 8px 10px 28px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* ================= TARJETAS ================= */
@@ -117,10 +116,18 @@ html, body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+
+/* MAGIA MOBILE: La vista previa se queda clavada arriba al hacer scroll */
+.workspace {
+  position: sticky;
+  top: 55px;
+  z-index: 40;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
 }
 
 .workspace-heading,
@@ -133,20 +140,20 @@ html, body {
 
 .workspace-heading h2,
 .controls-heading h2 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-main);
 }
 
 .workspace-heading p,
 .controls-heading p {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .settings-icon {
-  font-size: 20px;
+  font-size: 19px;
   color: var(--accent-hi);
 }
 
@@ -160,29 +167,25 @@ input[type="file"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 14px;
+  gap: 5px;
+  padding: 8px 12px;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, var(--accent), #2563eb);
   color: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
-  transition: transform 0.12s ease, filter 0.15s ease;
-}
-
-.upload-button:active {
-  transform: scale(0.97);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
 }
 
 /* ================= ÁREA DE VISTA PREVIA ================= */
 .preview-container {
   position: relative;
   width: 100%;
-  min-height: 280px;
-  max-height: 62vh;
+  height: 36vh;
+  min-height: 220px;
+  max-height: 340px;
   border-radius: var(--radius-md);
   border: 1px dashed #34344c;
   background-color: #161621;
@@ -191,14 +194,13 @@ input[type="file"] {
     linear-gradient(-45deg, #1d1d2b 25%, transparent 25%),
     linear-gradient(45deg, transparent 75%, #1d1d2b 75%),
     linear-gradient(-45deg, transparent 75%, #1d1d2b 75%);
-  background-size: 22px 22px;
-  background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 10px;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  padding: 6px;
 }
 
 .preview-container.drag-over {
@@ -227,7 +229,7 @@ input[type="file"] {
 #previewCanvas {
   display: none;
   max-width: 100%;
-  max-height: 58vh;
+  max-height: 100%;
   width: auto;
   height: auto;
   border-radius: 6px;
@@ -237,58 +239,57 @@ input[type="file"] {
 /* Estado vacío */
 .empty-state {
   text-align: center;
-  padding: 24px 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .upload-symbol {
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.35);
   color: var(--accent-hi);
-  font-size: 26px;
+  font-size: 22px;
   display: grid;
   place-items: center;
 }
 
 .empty-state h3 {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .empty-state p {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
-  max-width: 280px;
+  max-width: 240px;
 }
 
 .empty-upload {
-  margin-top: 6px;
-  padding: 11px 22px;
+  padding: 9px 18px;
   border-radius: var(--radius-md);
   background: var(--accent);
   color: #fff;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .zoom-hint {
   position: absolute;
-  bottom: 10px;
-  right: 10px;
+  bottom: 8px;
+  right: 8px;
   display: none;
-  padding: 7px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.5);
-  background: rgba(9, 9, 13, 0.85);
+  background: rgba(9, 9, 13, 0.88);
   color: var(--accent-hi);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -302,12 +303,12 @@ input[type="file"] {
 .preview-loading {
   position: absolute;
   inset: 0;
-  background: rgba(9, 9, 13, 0.82);
+  background: rgba(9, 9, 13, 0.85);
   backdrop-filter: blur(4px);
   display: none;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--accent-hi);
   z-index: 10;
@@ -323,24 +324,24 @@ input[type="file"] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 .bg-selector span {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 .bg-btn {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--text-main);
-  font-size: 15px;
+  font-size: 13px;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -359,7 +360,7 @@ input[type="file"] {
 }
 
 .presets-label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -383,7 +384,6 @@ input[type="file"] {
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .preset-btn.active {
@@ -392,11 +392,11 @@ input[type="file"] {
   color: var(--accent-hi);
 }
 
-/* ================= CONTROLES (AMPLIOS EN MÓVIL) ================= */
+/* ================= CONTROLES ================= */
 .control-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .control-item {
@@ -433,7 +433,7 @@ input[type="file"] {
   border: 1px solid #323247;
   background: var(--bg-card);
   color: var(--text-main);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   outline: none;
 }
@@ -442,7 +442,6 @@ input[type="file"] {
   border-color: var(--accent-hi);
 }
 
-/* Sliders táctiles cómodos para el dedo */
 input[type="range"] {
   width: 100%;
   height: 8px;
@@ -580,11 +579,6 @@ input[type="range"]::-moz-range-thumb {
   letter-spacing: 0.02em;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
-  transition: transform 0.12s ease, opacity 0.2s ease;
-}
-
-.download-button:active:not(:disabled) {
-  transform: scale(0.98);
 }
 
 .download-button:disabled {
@@ -603,11 +597,6 @@ input[type="range"]::-moz-range-thumb {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.reset-button:hover {
-  color: var(--text-main);
-  border-color: #464663;
 }
 
 /* ================= GUÍA RÁPIDA ================= */
@@ -704,7 +693,6 @@ input[type="range"]::-moz-range-thumb {
   max-height: 100%;
   object-fit: contain;
   cursor: zoom-in;
-  transition: transform 0.2s ease;
 }
 
 #lightboxImg.zoomed {
@@ -715,7 +703,6 @@ input[type="range"]::-moz-range-thumb {
   cursor: zoom-out;
 }
 
-/* ================= FOOTER ================= */
 footer {
   text-align: center;
   padding: 18px 12px 24px;
@@ -736,17 +723,15 @@ footer {
 
   .workspace {
     position: sticky;
-    top: 76px;
+    top: 72px;
     padding: 18px;
+    box-shadow: none;
   }
 
   .preview-container {
+    height: auto;
     min-height: 460px;
     max-height: 70vh;
-  }
-
-  #previewCanvas {
-    max-height: 66vh;
   }
 
   .controls-panel {
