@@ -56,8 +56,8 @@ class HalftoneEngine {
     };
   }
 
-  /* ================= RECORTE AUTOMÁTICO DE FONDO NEGRO ================= */
-  cropBlack(data, w, h, t = 25) {
+  /* ================= RECORTE AUTOMÁTICO DE FONDO NEGRO/GRIS OSCURO ================= */
+  cropBlack(data, w, h, t = 35) {
     let minX = w, minY = h, maxX = -1, maxY = -1;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -89,7 +89,7 @@ class HalftoneEngine {
     let crop = null;
 
     if (this.options.autoCrop) {
-      crop = this.cropBlack(srcData, this.width, this.height, 25);
+      crop = this.cropBlack(srcData, this.width, this.height, 35);
     }
 
     const startX = crop ? crop.x : 0;
@@ -104,9 +104,9 @@ class HalftoneEngine {
     const outputData = ctx.createImageData(width, height);
     const out = outputData.data;
 
-    // Valores calibrados para DTF profesional
-    const blackPoint = Math.round(0.06 * 255);
-    const whitePoint = Math.round(0.39 * 255);
+    // Valores calibrados para DTF profesional (limpia fondos negro y gris carbón)
+    const blackPoint = Math.round(0.13 * 255); // ~33: elimina el marco de puntitos
+    const whitePoint = Math.round(0.42 * 255);
     const thresholdPct = Number(this.options.threshold) || 50;
     const thresholdBias = (thresholdPct - 50) / 100;
     const frequency = Number(this.options.lpi) || 40;
