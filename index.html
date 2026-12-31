@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pixeod Studio — Laboratorio de Semitonos</title>
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -20,14 +20,14 @@
   </header>
 
   <main class="studio">
-    <!-- ÁREA DE VISTA PREVIA -->
+    <!-- ÁREA DE VISTA PREVIA (FIJA ARRIBA AL HACER SCROLL) -->
     <section class="workspace">
       <div class="workspace-heading">
         <div>
           <h2>Vista previa</h2>
-          <p>Arrastra tu imagen o toca el botón para cargar</p>
+          <p>Arrastra o toca para cargar</p>
         </div>
-        <label for="imageInput" class="upload-button">📁 Subir imagen</label>
+        <label for="imageInput" class="upload-button">📁 Subir</label>
         <input type="file" id="imageInput" accept="image/*">
       </div>
 
@@ -35,7 +35,7 @@
         <div class="empty-state" id="emptyState">
           <div class="upload-symbol">↑</div>
           <h3>Sube tu diseño</h3>
-          <p>Compatible con PNG, JPG y WEBP. Procesado 100% en tu dispositivo.</p>
+          <p>PNG, JPG y WEBP. Procesado 100% en tu dispositivo.</p>
           <label for="imageInput" class="empty-upload">Elegir archivo</label>
         </div>
 
@@ -57,7 +57,7 @@
       </div>
     </section>
 
-    <!-- PANEL DE CONTROLES -->
+    <!-- PANEL DE CONTROLES (SE DESLIZA DEBAJO DE LA IMAGEN) -->
     <aside class="controls-panel">
       <div class="controls-heading">
         <div>
@@ -78,9 +78,24 @@
       </div>
 
       <div class="control-grid">
-        <div class="control-item" style="grid-column: 1 / -1;">
+        <!-- NUEVO: TAMAÑO DE SALIDA REAL EN CM (300 DPI) -->
+        <div class="control-item">
+          <label class="control-label" for="exportSize">
+            <span>Tamaño de salida (300 DPI)</span>
+            <output id="exportSizeValue">Original</output>
+          </label>
+          <select id="exportSize">
+            <option value="0" selected>Original (sin cambiar tamaño)</option>
+            <option value="10">Bolsillo / Logo (~10 cm de alto)</option>
+            <option value="22">Pecho mediano (~22 cm de alto)</option>
+            <option value="28">Frente / Espalda (~28 cm de alto)</option>
+            <option value="32">Oversize / Grande (~32 cm de alto)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
           <label class="control-label" for="mode">Modo de semitono</label>
-          <select id="mode" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-weight:600;">
+          <select id="mode">
             <option value="dtf_pro">DTF Precisión Pro (Bordes duros 300 DPI — Sin halos)</option>
             <option value="knockout">Perforado DTF (Knockout — Vectores)</option>
             <option value="dots">Puntos AM (Clásico sobre transparente)</option>
@@ -88,7 +103,7 @@
         </div>
 
         <!-- CONTROLES EXCLUSIVOS PARA MODO DTF PRECISIÓN PRO -->
-        <div class="control-item dtf-pro-only" style="grid-column: 1 / -1;">
+        <div class="control-item dtf-pro-only">
           <label class="control-label" for="threshold">
             <span>Umbral DTF</span>
             <output id="thresholdValue">50%</output>
@@ -96,12 +111,12 @@
           <input type="range" id="threshold" min="0" max="100" step="1" value="50">
         </div>
 
-        <div class="control-item dtf-pro-only" style="grid-column: 1 / -1;">
+        <div class="control-item dtf-pro-only">
           <label class="control-label" for="lpi">
             <span>Lineatura (LPI)</span>
             <output id="lpiValue">40 LPI</output>
           </label>
-          <select id="lpi" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-weight:600;">
+          <select id="lpi">
             <option value="25">25 LPI (Punto grueso / Diseños retro)</option>
             <option value="30">30 LPI (Punto medio-alto)</option>
             <option value="35">35 LPI (Balanceado para prendas)</option>
@@ -112,7 +127,7 @@
 
         <div class="control-item dtf-pro-only">
           <label class="control-label" for="dtfShape">Forma de trama</label>
-          <select id="dtfShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
+          <select id="dtfShape">
             <option value="round" selected>Punto redondo</option>
             <option value="line">Líneas</option>
           </select>
@@ -121,7 +136,7 @@
         <!-- CONTROLES PARA MODOS CLÁSICOS (KNOCKOUT / DOTS) -->
         <div class="control-item classic-only" style="display:none;">
           <label class="control-label" for="dotShape">Forma del punto</label>
-          <select id="dotShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
+          <select id="dotShape">
             <option value="diamond">Diamante</option>
             <option value="circle">Círculo</option>
             <option value="ellipse">Elipse</option>
@@ -192,7 +207,7 @@
         <span class="color-dot"></span>
         <div>
           <strong>Exportación Real 300 DPI (PNG)</strong>
-          <small>Incrusta metadatos físicos para tamaño exacto en tu RIP.</small>
+          <small>Escala automáticamente a los centímetros elegidos.</small>
         </div>
       </div>
 
@@ -207,7 +222,7 @@
         <summary>Guía rápida para DTF</summary>
         <div class="dtf-guide-content">
           <p><strong>Prenda negra (Cero halos):</strong> Usa <code>DTF Precisión 300 DPI</code> con <code>40 LPI</code>. Elimina bordes fantasma semitransparentes.</p>
-          <p><strong>Resolución:</strong> El archivo final incluye metadatos reales de 300 DPI listos para imprimir en tu RIP.</p>
+          <p><strong>Tamaño de salida:</strong> Si tu imagen de origen es pequeña, elige <code>28 cm</code> o <code>32 cm</code> antes de descargar para que los puntos salgan nítidos.</p>
         </div>
       </details>
     </aside>
@@ -231,7 +246,7 @@
     PIXEOD STUDIO © 2026 — PROCESAMIENTO LOCAL HD 300 DPI
   </footer>
 
-  <script src="js/halftone.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/halftone.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
