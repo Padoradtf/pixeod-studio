@@ -20,6 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const controls = {
     mode: document.getElementById("mode"),
+    threshold: document.getElementById("threshold"),
+    lpi: document.getElementById("lpi"),
+    dtfShape: document.getElementById("dtfShape"),
+    autoCrop: document.getElementById("autoCrop"),
     dotShape: document.getElementById("dotShape"),
     dotSize: document.getElementById("dotSize"),
     spacing: document.getElementById("spacing"),
@@ -30,6 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const outputs = {
+    threshold: document.getElementById("thresholdValue"),
+    lpi: document.getElementById("lpiValue"),
     dotSize: document.getElementById("dotSizeValue"),
     spacing: document.getElementById("spacingValue"),
     contrast: document.getElementById("contrastValue"),
@@ -38,29 +44,45 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const PRESETS = {
-    dtfKnockout: { mode: "knockout", dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 118, angle: 45, invert: false, bg: "black" },
-    dtfDark:     { mode: "dots",     dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 125, angle: 45, invert: false, bg: "black" },
-    dtfLight:    { mode: "dots",     dotShape: "circle",  dotSize: 4,   spacing: 12, contrast: 115, vibrance: 118, angle: 45, invert: false, bg: "white" },
-    comic:       { mode: "dots",     dotShape: "circle",  dotSize: 5.5, spacing: 16, contrast: 155, vibrance: 145, angle: 45, invert: false }
+    dtfPrecision: { mode: "dtf_pro", threshold: 50, lpi: 40, dtfShape: "round", autoCrop: true, vibrance: 100, angle: 22.5, invert: false, bg: "black" },
+    dtfKnockout:  { mode: "knockout", dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 118, angle: 45, invert: false, bg: "black" },
+    dtfDark:      { mode: "dots", dotShape: "diamond", dotSize: 4.5, spacing: 12, contrast: 125, vibrance: 125, angle: 45, invert: false, bg: "black" },
+    comic:        { mode: "dots", dotShape: "circle", dotSize: 5.5, spacing: 16, contrast: 155, vibrance: 145, angle: 45, invert: false }
   };
 
   const engine = new HalftoneEngine();
   let currentImage = null;
-  let currentBg = "transparent";
   let renderPending = false;
   let isZoomed = false;
 
+  function toggleModeControls() {
+    const isPro = controls.mode.value === "dtf_pro";
+    document.querySelectorAll(".dtf-pro-only").forEach(el => {
+      el.style.display = isPro ? "" : "none";
+    });
+    document.querySelectorAll(".classic-only").forEach(el => {
+      el.style.display = isPro ? "none" : "";
+    });
+  }
+
   function updateLabels() {
+    if (outputs.threshold) outputs.threshold.textContent = controls.threshold.value + "%";
+    if (outputs.lpi) outputs.lpi.textContent = controls.lpi.value + " LPI";
     if (outputs.dotSize) outputs.dotSize.textContent = controls.dotSize.value;
     if (outputs.spacing) outputs.spacing.textContent = controls.spacing.value;
     if (outputs.contrast) outputs.contrast.textContent = controls.contrast.value;
     if (outputs.vibrance) outputs.vibrance.textContent = controls.vibrance.value + "%";
     if (outputs.angle) outputs.angle.textContent = controls.angle.value + "°";
+    toggleModeControls();
   }
 
   function getOptions() {
     return {
-      mode: controls.mode ? controls.mode.value : "knockout",
+      mode: controls.mode.value,
+      threshold: Number(controls.threshold.value),
+      lpi: Number(controls.lpi.value),
+      dtfShape: controls.dtfShape.value,
+      autoCrop: controls.autoCrop.checked,
       dotShape: controls.dotShape.value,
       dotSize: Number(controls.dotSize.value),
       spacing: Number(controls.spacing.value),
@@ -72,11 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function applyBackground(bg) {
-    currentBg = bg;
-    bgButtons.forEach((b) => {
-      b.classList.toggle("active", b.dataset.bg === bg);
-    });
-
+    bgButtons.forEach((b) => b.classList.toggle("active", b.dataset.bg === bg));
     previewContainer.classList.remove("bg-black", "bg-white", "bg-gray");
     lightboxStage.classList.remove("bg-black", "bg-white", "bg-gray");
     if (bg !== "transparent") {
@@ -89,12 +107,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!currentImage) return;
     engine.setOptions(getOptions());
     engine.render(canvas);
+    const widthCm = ((canvas.width / 300) * 2.54).toFixed(1);
+    const heightCm = ((canvas.height / 300) * 2.54).toFixed(1);
+    imageInfo.textContent = `${canvas.width} × ${canvas.height} px · ~${widthCm} × ${heightCm} cm (300 DPI)`;
   }
 
   function scheduleRender() {
     updateLabels();
     if (!currentImage || renderPending) return;
-
     renderPending = true;
     requestAnimationFrame(() => {
       renderPending = false;
@@ -105,25 +125,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function showImage(image) {
     currentImage = image;
     engine.loadImage(image);
-
     canvas.style.display = "block";
     emptyState.style.display = "none";
     if (zoomHint) zoomHint.classList.add("visible");
-
-    const widthCm = ((image.naturalWidth / 300) * 2.54).toFixed(1);
-    const heightCm = ((image.naturalHeight / 300) * 2.54).toFixed(1);
-    imageInfo.textContent =
-      `${image.naturalWidth} × ${image.naturalHeight} px · ~${widthCm} × ${heightCm} cm (300 DPI)`;
-
     downloadBtn.disabled = false;
     scheduleRender();
   }
 
   function handleImageFile(file) {
     if (!file) return;
-
-    if (!file.type.startsWith("image/") &&
-        !/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name)) {
+    if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name)) {
       alert("Selecciona un archivo de imagen válido.");
       imageInput.value = "";
       return;
@@ -133,14 +144,12 @@ document.addEventListener("DOMContentLoaded", () => {
     loading.classList.add("active");
 
     const image = new Image();
-
     image.onload = () => {
       loading.classList.remove("active");
       loading.textContent = "Procesando...";
       showImage(image);
       imageInput.value = "";
     };
-
     image.onerror = () => {
       loading.classList.remove("active");
       loading.textContent = "Procesando...";
@@ -149,47 +158,31 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const reader = new FileReader();
-    reader.onload = (e) => {
-      image.src = e.target.result;
-    };
-    reader.onerror = () => {
-      loading.classList.remove("active");
-      loading.textContent = "Procesando...";
-      alert("Error al leer la imagen.");
-      imageInput.value = "";
-    };
+    reader.onload = (e) => { image.src = e.target.result; };
     reader.readAsDataURL(file);
   }
 
-  // Selector de fondo
-  bgButtons.forEach((btn) => {
-    btn.addEventListener("click", () => applyBackground(btn.dataset.bg));
-  });
+  bgButtons.forEach((btn) => btn.addEventListener("click", () => applyBackground(btn.dataset.bg)));
 
-  // Presets rápidos
   presetButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const p = PRESETS[btn.dataset.preset];
       if (!p) return;
-
       presetButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
 
-      if (controls.mode && p.mode) controls.mode.value = p.mode;
-      controls.dotShape.value = p.dotShape;
-      controls.dotSize.value = p.dotSize;
-      controls.spacing.value = p.spacing;
-      controls.contrast.value = p.contrast;
-      controls.vibrance.value = p.vibrance;
-      controls.angle.value = p.angle;
-      controls.invert.checked = p.invert;
-
+      Object.keys(p).forEach((key) => {
+        if (key === "bg") return;
+        const el = controls[key];
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = p[key];
+        else el.value = p[key];
+      });
       if (p.bg) applyBackground(p.bg);
       scheduleRender();
     });
   });
 
-  // Sliders y controles
   Object.values(controls).forEach((control) => {
     if (!control) return;
     control.addEventListener("input", () => {
@@ -199,7 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
     control.addEventListener("change", scheduleRender);
   });
 
-  // Visor en grande / Zoom
   function openLightbox() {
     if (!currentImage) return;
     lightboxImg.src = canvas.toDataURL("image/png");
@@ -235,53 +227,43 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
   });
 
-  // Carga por botón
   imageInput.addEventListener("change", (event) => {
-    const file = event.target.files && event.target.files[0];
-    handleImageFile(file);
+    handleImageFile(event.target.files && event.target.files[0]);
   });
 
-  // Drag & Drop (PC / Tablets)
   ["dragenter", "dragover"].forEach((eventName) => {
     previewContainer.addEventListener(eventName, (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       previewContainer.classList.add("drag-over");
     });
   });
-
   ["dragleave", "drop"].forEach((eventName) => {
     previewContainer.addEventListener(eventName, (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       previewContainer.classList.remove("drag-over");
     });
   });
-
   previewContainer.addEventListener("drop", (e) => {
-    const dt = e.dataTransfer;
-    const file = dt && dt.files && dt.files[0];
-    handleImageFile(file);
+    handleImageFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
 
   resetBtn.addEventListener("click", () => {
-    presetButtons.forEach((b) => b.classList.remove("active"));
-    if (controls.mode) controls.mode.value = "knockout";
-    controls.dotShape.value = "diamond";
-    controls.dotSize.value = 4.5;
-    controls.spacing.value = 12;
-    controls.contrast.value = 125;
-    controls.vibrance.value = 118;
-    controls.angle.value = 45;
-    controls.invert.checked = false;
+    const p = PRESETS.dtfPrecision;
+    presetButtons.forEach((b) => b.classList.toggle("active", b.dataset.preset === "dtfPrecision"));
+    controls.mode.value = p.mode;
+    controls.threshold.value = p.threshold;
+    controls.lpi.value = p.lpi;
+    controls.dtfShape.value = p.dtfShape;
+    controls.autoCrop.checked = p.autoCrop;
+    controls.vibrance.value = p.vibrance;
+    controls.angle.value = p.angle;
+    controls.invert.checked = p.invert;
     scheduleRender();
   });
 
-  // Exportación y descarga real en PNG
   function ejecutarDescargaPNG() {
     if (!currentImage) return;
-
-    loading.textContent = "Exportando en HD...";
+    loading.textContent = "Exportando en 300 DPI...";
     loading.classList.add("active");
     downloadBtn.disabled = true;
 
@@ -291,25 +273,29 @@ document.addEventListener("DOMContentLoaded", () => {
         engine.setOptions(getOptions());
         engine.render(exportCanvas);
 
-        exportCanvas.toBlob((blob) => {
-          loading.classList.remove("active");
-          loading.textContent = "Procesando...";
-          downloadBtn.disabled = false;
-
+        exportCanvas.toBlob(async (blob) => {
           if (!blob) {
+            loading.classList.remove("active");
+            loading.textContent = "Procesando...";
+            downloadBtn.disabled = false;
             alert("No se pudo generar el PNG.");
             return;
           }
 
-          const url = URL.createObjectURL(blob);
+          // Inyectar metadatos reales de 300 DPI en el archivo PNG
+          const dpiBlob = window.addDpiToPng ? await window.addDpiToPng(blob, 300) : blob;
+
+          loading.classList.remove("active");
+          loading.textContent = "Procesando...";
+          downloadBtn.disabled = false;
+
+          const url = URL.createObjectURL(dpiBlob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = "pixeod-am-halftone.png";
-
+          link.download = "pixeod-dtf-300dpi.png";
           document.body.appendChild(link);
           link.click();
           link.remove();
-
           setTimeout(() => URL.revokeObjectURL(url), 1500);
         }, "image/png");
       } catch (error) {
@@ -321,15 +307,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 30);
   }
 
-  // Comunicación con Blogger (Firebase / VIP / 2 pruebas) — SIN alert() nativos
+  // Comunicación con Blogger (Firebase / VIP / 2 pruebas)
   window.addEventListener("message", (event) => {
     const data = event.data;
     if (!data || data.type !== "PIXEOD_DOWNLOAD_RESPONSE") return;
-
     if (data.allowed) {
       ejecutarDescargaPNG();
     } else {
-      // Solo restauramos el botón y dejamos que Blogger muestre su propio modal
       loading.classList.remove("active");
       loading.textContent = "Procesando...";
       downloadBtn.disabled = false;
@@ -338,12 +322,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   downloadBtn.addEventListener("click", () => {
     if (!currentImage) return;
-
     if (window.parent && window.parent !== window) {
       loading.textContent = "Verificando cuenta...";
       loading.classList.add("active");
       downloadBtn.disabled = true;
-
       window.parent.postMessage({ type: "PIXEOD_DOWNLOAD_REQUEST" }, "*");
 
       setTimeout(() => {
