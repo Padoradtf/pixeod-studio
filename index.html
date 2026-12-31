@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pixeod Studio — Laboratorio de Semitonos</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
@@ -13,7 +13,7 @@
       <div class="brand-icon">P</div>
       <div>
         <h1>PIXEOD <span>STUDIO</span></h1>
-        <small>LABORATORIO DE SEMITONOS AM</small>
+        <small>LABORATORIO DE SEMITONOS DTF</small>
       </div>
     </div>
     <span class="beta">PRO</span>
@@ -70,9 +70,9 @@
       <div class="presets-box">
         <span class="presets-label">Ajustes rápidos (Presets):</span>
         <div class="presets-grid">
-          <button type="button" class="preset-btn active" data-preset="dtfKnockout">DTF Perforado Pro</button>
+          <button type="button" class="preset-btn active" data-preset="dtfPrecision">DTF Precisión 300 DPI</button>
+          <button type="button" class="preset-btn" data-preset="dtfKnockout">DTF Perforado Pro</button>
           <button type="button" class="preset-btn" data-preset="dtfDark">DTF Prenda Oscura</button>
-          <button type="button" class="preset-btn" data-preset="dtfLight">DTF Prenda Clara</button>
           <button type="button" class="preset-btn" data-preset="comic">Estilo Cómic</button>
         </div>
       </div>
@@ -81,12 +81,45 @@
         <div class="control-item" style="grid-column: 1 / -1;">
           <label class="control-label" for="mode">Modo de semitono</label>
           <select id="mode" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-weight:600;">
-            <option value="knockout">Perforado DTF (Knockout — Máxima nitidez)</option>
+            <option value="dtf_pro">DTF Precisión Pro (Bordes duros 300 DPI — Sin halos)</option>
+            <option value="knockout">Perforado DTF (Knockout — Vectores)</option>
             <option value="dots">Puntos AM (Clásico sobre transparente)</option>
           </select>
         </div>
 
-        <div class="control-item">
+        <!-- CONTROLES EXCLUSIVOS PARA MODO DTF PRECISIÓN PRO -->
+        <div class="control-item dtf-pro-only" style="grid-column: 1 / -1;">
+          <label class="control-label" for="threshold">
+            <span>Umbral DTF</span>
+            <output id="thresholdValue">50%</output>
+          </label>
+          <input type="range" id="threshold" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="control-item dtf-pro-only" style="grid-column: 1 / -1;">
+          <label class="control-label" for="lpi">
+            <span>Lineatura (LPI)</span>
+            <output id="lpiValue">40 LPI</output>
+          </label>
+          <select id="lpi" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-weight:600;">
+            <option value="25">25 LPI (Punto grueso / Diseños retro)</option>
+            <option value="30">30 LPI (Punto medio-alto)</option>
+            <option value="35">35 LPI (Balanceado para prendas)</option>
+            <option value="40" selected>40 LPI (Estándar profesional DTF)</option>
+            <option value="45">45 LPI (Fino / Detalle alto)</option>
+          </select>
+        </div>
+
+        <div class="control-item dtf-pro-only">
+          <label class="control-label" for="dtfShape">Forma de trama</label>
+          <select id="dtfShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
+            <option value="round" selected>Punto redondo</option>
+            <option value="line">Líneas</option>
+          </select>
+        </div>
+
+        <!-- CONTROLES PARA MODOS CLÁSICOS (KNOCKOUT / DOTS) -->
+        <div class="control-item classic-only" style="display:none;">
           <label class="control-label" for="dotShape">Forma del punto</label>
           <select id="dotShape" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:8px; padding:6px;">
             <option value="diamond">Diamante</option>
@@ -96,7 +129,7 @@
           </select>
         </div>
 
-        <div class="control-item">
+        <div class="control-item classic-only" style="display:none;">
           <label class="control-label" for="dotSize">
             <span>Tamaño</span>
             <output id="dotSizeValue">4.5</output>
@@ -104,7 +137,7 @@
           <input type="range" id="dotSize" min="1" max="15" step="0.5" value="4.5">
         </div>
 
-        <div class="control-item">
+        <div class="control-item classic-only" style="display:none;">
           <label class="control-label" for="spacing">
             <span>Espaciado</span>
             <output id="spacingValue">12</output>
@@ -112,7 +145,7 @@
           <input type="range" id="spacing" min="4" max="30" step="1" value="12">
         </div>
 
-        <div class="control-item">
+        <div class="control-item classic-only" style="display:none;">
           <label class="control-label" for="contrast">
             <span>Contraste</span>
             <output id="contrastValue">125</output>
@@ -123,19 +156,28 @@
         <div class="control-item">
           <label class="control-label" for="vibrance">
             <span>Vibración</span>
-            <output id="vibranceValue">118%</output>
+            <output id="vibranceValue">100%</output>
           </label>
-          <input type="range" id="vibrance" min="0" max="200" step="1" value="118">
+          <input type="range" id="vibrance" min="0" max="200" step="1" value="100">
         </div>
 
         <div class="control-item">
           <label class="control-label" for="angle">
             <span>Ángulo</span>
-            <output id="angleValue">45°</output>
+            <output id="angleValue">22.5°</output>
           </label>
-          <input type="range" id="angle" min="0" max="90" step="1" value="45">
+          <input type="range" id="angle" min="0" max="90" step="0.5" value="22.5">
         </div>
       </div>
+
+      <label class="switch-row dtf-pro-only" for="autoCrop">
+        <div>
+          <strong>Recortar fondo negro</strong>
+          <small>Elimina márgenes vacíos para ahorrar película DTF</small>
+        </div>
+        <input type="checkbox" id="autoCrop" checked>
+        <span class="switch"></span>
+      </label>
 
       <label class="switch-row" for="invert">
         <div>
@@ -149,13 +191,13 @@
       <div class="color-note">
         <span class="color-dot"></span>
         <div>
-          <strong>Color original conservado</strong>
-          <small>Exporta en PNG transparente de alta calidad.</small>
+          <strong>Exportación Real 300 DPI (PNG)</strong>
+          <small>Incrusta metadatos físicos para tamaño exacto en tu RIP.</small>
         </div>
       </div>
 
       <button type="button" class="download-button" id="downloadBtn" disabled>
-        ⬇ Descargar diseño PNG
+        ⬇ Descargar PNG 300 DPI
       </button>
       <button type="button" class="reset-button" id="resetBtn">
         ↺ Restablecer ajustes
@@ -164,8 +206,8 @@
       <details class="dtf-guide">
         <summary>Guía rápida para DTF</summary>
         <div class="dtf-guide-content">
-          <p><strong>Prenda negra (Máxima nitidez):</strong> Usa <code>DTF Perforado Pro</code>. Conserva todos los bordes y perfora los tonos oscuros.</p>
-          <p><strong>Resolución:</strong> El archivo final se exporta con fondo transparente listo para imprimir en tu RIP.</p>
+          <p><strong>Prenda negra (Cero halos):</strong> Usa <code>DTF Precisión 300 DPI</code> con <code>40 LPI</code>. Elimina bordes fantasma semitransparentes.</p>
+          <p><strong>Resolución:</strong> El archivo final incluye metadatos reales de 300 DPI listos para imprimir en tu RIP.</p>
         </div>
       </details>
     </aside>
@@ -186,10 +228,10 @@
   </div>
 
   <footer>
-    PIXEOD STUDIO © 2026 — PROCESAMIENTO LOCAL HD
+    PIXEOD STUDIO © 2026 — PROCESAMIENTO LOCAL HD 300 DPI
   </footer>
 
-  <script src="js/halftone.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/halftone.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
