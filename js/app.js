@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
 
   const controls = {
+    exportSize: document.getElementById("exportSize"),
     mode: document.getElementById("mode"),
     threshold: document.getElementById("threshold"),
     lpi: document.getElementById("lpi"),
@@ -34,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const outputs = {
+    exportSize: document.getElementById("exportSizeValue"),
     threshold: document.getElementById("thresholdValue"),
     lpi: document.getElementById("lpiValue"),
     dotSize: document.getElementById("dotSizeValue"),
@@ -65,7 +67,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function updateInfoText() {
+    if (!currentImage || !canvas.width) return;
+    const targetCm = Number(controls.exportSize.value);
+    if (targetCm > 0) {
+      const targetH = Math.round((targetCm / 2.54) * 300);
+      const ratio = canvas.width / canvas.height;
+      const targetW = Math.round(targetH * ratio);
+      const widthCm = ((targetW / 300) * 2.54).toFixed(1);
+      imageInfo.textContent = `Salida: ${targetW} × ${targetH} px · ${widthCm} × ${targetCm.toFixed(1)} cm (300 DPI)`;
+    } else {
+      const widthCm = ((canvas.width / 300) * 2.54).toFixed(1);
+      const heightCm = ((canvas.height / 300) * 2.54).toFixed(1);
+      imageInfo.textContent = `${canvas.width} × ${canvas.height} px · ~${widthCm} × ${heightCm} cm (300 DPI)`;
+    }
+  }
+
   function updateLabels() {
+    if (outputs.exportSize) {
+      const cm = Number(controls.exportSize.value);
+      outputs.exportSize.textContent = cm > 0 ? `${cm} cm` : "Original";
+    }
     if (outputs.threshold) outputs.threshold.textContent = controls.threshold.value + "%";
     if (outputs.lpi) outputs.lpi.textContent = controls.lpi.value + " LPI";
     if (outputs.dotSize) outputs.dotSize.textContent = controls.dotSize.value;
@@ -74,6 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (outputs.vibrance) outputs.vibrance.textContent = controls.vibrance.value + "%";
     if (outputs.angle) outputs.angle.textContent = controls.angle.value + "°";
     toggleModeControls();
+    updateInfoText();
   }
 
   function getOptions() {
@@ -107,9 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!currentImage) return;
     engine.setOptions(getOptions());
     engine.render(canvas);
-    const widthCm = ((canvas.width / 300) * 2.54).toFixed(1);
-    const heightCm = ((canvas.height / 300) * 2.54).toFixed(1);
-    imageInfo.textContent = `${canvas.width} × ${canvas.height} px · ~${widthCm} × ${heightCm} cm (300 DPI)`;
+    updateInfoText();
   }
 
   function scheduleRender() {
@@ -186,10 +207,20 @@ document.addEventListener("DOMContentLoaded", () => {
   Object.values(controls).forEach((control) => {
     if (!control) return;
     control.addEventListener("input", () => {
-      presetButtons.forEach((b) => b.classList.remove("active"));
-      scheduleRender();
+      if (control !== controls.exportSize) {
+        presetButtons.forEach((b) => b.classList.remove("active"));
+        scheduleRender();
+      } else {
+        updateLabels();
+      }
     });
-    control.addEventListener("change", scheduleRender);
+    control.addEventListener("change", () => {
+      if (control !== controls.exportSize) {
+        scheduleRender();
+      } else {
+        updateLabels();
+      }
+    });
   });
 
   function openLightbox() {
@@ -250,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
   resetBtn.addEventListener("click", () => {
     const p = PRESETS.dtfPrecision;
     presetButtons.forEach((b) => b.classList.toggle("active", b.dataset.preset === "dtfPrecision"));
+    controls.exportSize.value = "0";
     controls.mode.value = p.mode;
     controls.threshold.value = p.threshold;
     controls.lpi.value = p.lpi;
@@ -261,17 +293,38 @@ document.addEventListener("DOMContentLoaded", () => {
     scheduleRender();
   });
 
+  function crearImagenEscalada(img, targetCm) {
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    const targetH = Math.round((targetCm / 2.54) * 300);
+    const targetW = Math.round(srcW * (targetH / srcH));
+
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = targetW;
+    tempCanvas.height = targetH;
+    const tctx = tempCanvas.getContext("2d");
+    tctx.imageSmoothingEnabled = true;
+    tctx.imageSmoothingQuality = "high";
+    tctx.drawImage(img, 0, 0, targetW, targetH);
+    return tempCanvas;
+  }
+
   function ejecutarDescargaPNG() {
     if (!currentImage) return;
-    loading.textContent = "Exportando en 300 DPI...";
+    const targetCm = Number(controls.exportSize.value);
+    loading.textContent = targetCm > 0 ? `Escalando a ${targetCm} cm (300 DPI)...` : "Exportando en 300 DPI...";
     loading.classList.add("active");
     downloadBtn.disabled = true;
 
     setTimeout(() => {
       try {
         const exportCanvas = document.createElement("canvas");
-        engine.setOptions(getOptions());
-        engine.render(exportCanvas);
+        const exportEngine = new HalftoneEngine();
+        const fuente = targetCm > 0 ? crearImagenEscalada(currentImage, targetCm) : currentImage;
+
+        exportEngine.loadImage(fuente);
+        exportEngine.setOptions(getOptions());
+        exportEngine.render(exportCanvas);
 
         exportCanvas.toBlob(async (blob) => {
           if (!blob) {
@@ -282,7 +335,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
 
-          // Inyectar metadatos reales de 300 DPI en el archivo PNG
           const dpiBlob = window.addDpiToPng ? await window.addDpiToPng(blob, 300) : blob;
 
           loading.classList.remove("active");
@@ -292,7 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const url = URL.createObjectURL(dpiBlob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = "pixeod-dtf-300dpi.png";
+          link.download = targetCm > 0 ? `pixeod-dtf-${targetCm}cm-300dpi.png` : "pixeod-dtf-300dpi.png";
           document.body.appendChild(link);
           link.click();
           link.remove();
